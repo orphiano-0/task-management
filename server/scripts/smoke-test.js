@@ -46,6 +46,9 @@ const server = app.listen(0, async () => {
     const listed = await listResponse.json();
     assert.equal(listed.tasks.length, 1);
     assert.equal(listed.tasks[0].title, "Prepare practical exam");
+    assert.equal(listed.pagination.page, 1);
+    assert.equal(listed.pagination.pageSize, 5);
+    assert.equal(listed.pagination.totalItems, 1);
 
     const deleteResponse = await fetch(`${baseUrl}/api/tasks/${created.task.id}`, {
       method: "DELETE"
