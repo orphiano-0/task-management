@@ -33,7 +33,7 @@ function toTask(row) {
   };
 }
 
-function listTasks({ search = "", status = "all" } = {}) {
+function listTasks({ search = "", status = "all", page = 1, pageSize = 5 } = {}) {
   const clauses = [];
   const params = {};
 
@@ -51,16 +51,30 @@ function listTasks({ search = "", status = "all" } = {}) {
   }
 
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  const total = db.prepare(`SELECT COUNT(*) AS count FROM tasks ${where}`).get(params).count;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const resolvedPage = Math.min(page, totalPages);
+  const offset = (resolvedPage - 1) * pageSize;
+
   const rows = db
     .prepare(
       `SELECT id, title, description, completed, created_at, updated_at
        FROM tasks
        ${where}
-       ORDER BY created_at DESC, id DESC`
+       ORDER BY created_at DESC, id DESC
+       LIMIT @pageSize OFFSET @offset`
     )
-    .all(params);
+    .all({ ...params, pageSize, offset });
 
-  return rows.map(toTask);
+  return {
+    tasks: rows.map(toTask),
+    pagination: {
+      page: resolvedPage,
+      pageSize,
+      totalItems: total,
+      totalPages
+    }
+  };
 }
 
 function getTaskById(id) {
@@ -75,13 +89,13 @@ function getTaskById(id) {
   return row ? toTask(row) : null;
 }
 
-function createTask({ title, description = "" }) {
+function createTask({ title, description = "", completed = false }) {
   const result = db
     .prepare(
-      `INSERT INTO tasks (title, description)
-       VALUES (@title, @description)`
+      `INSERT INTO tasks (title, description, completed)
+       VALUES (@title, @description, @completed)`
     )
-    .run({ title, description });
+    .run({ title, description, completed: Number(completed) });
 
   return getTaskById(result.lastInsertRowid);
 }

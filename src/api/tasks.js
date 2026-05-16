@@ -25,7 +25,7 @@ async function request(path, options = {}) {
   return data;
 }
 
-export async function fetchTasks({ search, status }) {
+export async function fetchTasks({ search, status, page, pageSize }) {
   const params = new URLSearchParams();
 
   if (search) {
@@ -36,9 +36,16 @@ export async function fetchTasks({ search, status }) {
     params.set("status", status);
   }
 
+  if (page) {
+    params.set("page", page);
+  }
+
+  if (pageSize) {
+    params.set("pageSize", pageSize);
+  }
+
   const query = params.toString();
-  const data = await request(`/tasks${query ? `?${query}` : ""}`);
-  return data.tasks;
+  return request(`/tasks${query ? `?${query}` : ""}`);
 }
 
 export async function createTask(payload) {

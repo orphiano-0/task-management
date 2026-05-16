@@ -9,6 +9,8 @@ const {
 
 const router = express.Router();
 const allowedStatuses = new Set(["all", "active", "inactive"]);
+const defaultPageSize = 5;
+const maxPageSize = 50;
 
 function normalizeText(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -59,9 +61,20 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function parsePositiveInteger(value, fallback) {
+  if (value === undefined) {
+    return fallback;
+  }
+
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 router.get("/", (req, res) => {
   const search = normalizeText(req.query.search);
   const status = normalizeText(req.query.status || "all").toLowerCase();
+  const page = parsePositiveInteger(req.query.page, 1);
+  const pageSize = parsePositiveInteger(req.query.pageSize, defaultPageSize);
 
   if (!allowedStatuses.has(status)) {
     return res.status(400).json({
@@ -70,7 +83,14 @@ router.get("/", (req, res) => {
     });
   }
 
-  return res.json({ tasks: listTasks({ search, status }) });
+  if (!page || !pageSize || pageSize > maxPageSize) {
+    return res.status(400).json({
+      message: "Invalid pagination.",
+      errors: { pagination: `Use positive integers and a page size of ${maxPageSize} or fewer.` }
+    });
+  }
+
+  return res.json(listTasks({ search, status, page, pageSize }));
 });
 
 router.get("/:id", (req, res) => {

@@ -15,8 +15,11 @@ A practical-exam task management app built with React/Vite, Express, and SQLite.
 - Mark a task as active or inactive
 - Edit task title and description
 - Delete tasks
+- Undo the most recent task delete
 - Search tasks by title
 - Filter tasks by All, Active, or Inactive
+- Clear the active search and status filters
+- Paginate filtered task results
 - Search and filter work together
 - Client-side and server-side validation
 - Persistent data stored in `server/data/tasks.sqlite`
@@ -52,7 +55,7 @@ http://localhost:3001
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
-| `GET` | `/api/tasks?search=term&status=all` | List tasks with optional search and status filter |
+| `GET` | `/api/tasks?search=term&status=all&page=1&pageSize=5` | List paginated tasks with optional search and status filter |
 | `GET` | `/api/tasks/:id` | Get one task |
 | `POST` | `/api/tasks` | Create a task |
 | `PATCH` | `/api/tasks/:id` | Update title, description, or completed state |
@@ -63,6 +66,8 @@ Status filter values are:
 - `all`
 - `active` for incomplete tasks
 - `inactive` for completed tasks
+
+Pagination defaults to page `1` and page size `5`. The maximum page size is `50`.
 
 Example create request:
 

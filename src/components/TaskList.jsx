@@ -2,15 +2,19 @@ import TaskItem from "./TaskItem.jsx";
 
 export default function TaskList({ isLoading, tasks, onDelete, onEdit, onToggle }) {
   if (isLoading) {
-    return <p className="status-message">Loading tasks...</p>;
+    return <p className="mt-[18px] rounded-lg bg-[#f2f6f4] p-3.5">Loading tasks...</p>;
   }
 
   if (tasks.length === 0) {
-    return <p className="status-message">No tasks match the current search and filter.</p>;
+    return (
+      <p className="mt-[18px] rounded-lg bg-[#f2f6f4] p-3.5">
+        No tasks match the current search and filter.
+      </p>
+    );
   }
 
   return (
-    <ul className="task-list">
+    <ul className="mt-[18px] grid list-none gap-2.5 p-0">
       {tasks.map((task) => (
         <TaskItem
           key={task.id}
